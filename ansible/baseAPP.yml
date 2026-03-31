@@ -1,0 +1,19 @@
+- name: Base system setup
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Update & upgrade
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Install base tools
+      apt:
+        name:
+          - htop
+          - iftop
+          - curl
+          - gnupg
+          - lsb-release
+        state: present

@@ -1,0 +1,35 @@
+- name: Deploy RustDesk via Docker
+  hosts: all
+  become: yes
+
+  vars:
+    app_dir: /opt/rustdesk
+
+  tasks:
+    - name: Create app directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+
+    - name: Create docker-compose file
+      copy:
+        dest: "{{ app_dir }}/docker-compose.yml"
+        content: |
+          version: '3'
+          services:
+            hbbs:
+              image: rustdesk/rustdesk-server
+              command: hbbs
+              network_mode: host
+              restart: always
+
+            hbbr:
+              image: rustdesk/rustdesk-server
+              command: hbbr
+              network_mode: host
+              restart: always
+
+    - name: Run Docker Compose
+      command: docker compose up -d
+      args:
+        chdir: "{{ app_dir }}"
